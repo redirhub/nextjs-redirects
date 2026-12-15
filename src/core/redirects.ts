@@ -13,7 +13,7 @@ import type { Logger } from './log.ts'
 import { hitLine, type KeepAlive, Reporter } from './report.ts'
 import { buildLocation, framePage, type HostRules, matchExact, normalizeHost, type Rule, type RuleSet } from './rules.ts'
 import { RulesSource } from './source.ts'
-import { PACKAGE } from '../version.ts'
+import { PACKAGE, USER_AGENT } from '../version.ts'
 
 export interface RedirectsOptions {
   /** The rules address from the dashboard. Empty: the integration is off and every request passes. */
@@ -204,7 +204,7 @@ export function createRedirects(options: InternalOptions): Redirects {
         return null
       }
       if (url.pathname === rules.checkPath) {
-        const body = `token=${host.token} etag=${rules.etag}`
+        const body = `token=${host.token} etag=${rules.etag} client=${USER_AGENT}`
         return new Response(request.method === 'HEAD' ? null : body, {
           status: 200,
           headers: { 'Content-Type': 'text/plain; charset=utf-8', 'Cache-Control': 'no-store', 'Content-Length': String(new TextEncoder().encode(body).length) },

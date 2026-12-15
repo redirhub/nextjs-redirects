@@ -9,6 +9,7 @@ import { gunzipSync } from 'node:zlib'
 import { describe, it } from 'node:test'
 
 import { createRedirects } from '../../src/core/redirects.ts'
+import { USER_AGENT } from '../../src/version.ts'
 
 const spec = (name: string) => readFileSync(new URL(`../../spec/v1/${name}`, import.meta.url), 'utf8')
 
@@ -55,7 +56,8 @@ function cases(): Case[] {
       outcome: f[6] as Case['outcome'],
       status: Number(f[7]),
       location: dash(f[8]),
-      body: dash(f[9]),
+      // {client} stands for the client's own name.
+      body: dash(f[9])?.replaceAll('{client}', USER_AGENT) ?? null,
       report: f[10] === '-' ? null : Number(f[10]),
     }
   })
