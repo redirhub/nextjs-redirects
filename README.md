@@ -34,7 +34,7 @@ To add this to a Next.js app:
 5. In the 404 page (`app/not-found.tsx`; Pages Router `pages/404.tsx`) add
    `<script async src="/_redirhub/404" />`: it reports the page's 404s and follows a catch-all rule.
    The path sits beside the check path: `404` in place of `check`.
-6. Check: `GET https://<hostname>/_redirhub/check` answers `token=… etag=…`, and a rule's path
+6. Check: `GET https://<hostname>/_redirhub/check` answers `token=… etag=… client=…`, and a rule's path
    redirects with its status. Then press **Check now** in the dashboard.
 
 Do not reimplement the rules format: this package passes the specification's golden sample.
@@ -146,8 +146,8 @@ own proxy, read them from the headers it sets (`x-real-ip`).
 Only **GET and HEAD** on a **hostname listed** in the rules are answered; everything else passes.
 
 1. **Check path** (`/_redirhub/check`): `200`, `text/plain`, `Cache-Control: no-store`, body
-   `token=<check token> etag=<ETag of the rules in use>`. It proves the hostname is yours and
-   tells RedirHub which rules you serve.
+   `token=<check token> etag=<ETag of the rules in use> client=nextjs-redirects/<version>`. It proves the
+   hostname is yours and tells RedirHub which rules you serve, and with which client.
 2. **Exact rules** redirect before the app, even when the page exists, with the rule's status
    (301, 302, 307 or 308).
 3. **Frame rules** (status `frame`) answer like a redirect, but with `200`,

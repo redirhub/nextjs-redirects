@@ -3,6 +3,7 @@ import { gunzipSync } from 'node:zlib'
 import { describe, it } from 'node:test'
 
 import { anonymize, createRedirects } from '../../src/core/redirects.ts'
+import { USER_AGENT } from '../../src/version.ts'
 
 const RULES = 'https://rules.example.test/FAKE.txt'
 const FILE = [
@@ -61,7 +62,7 @@ describe('createRedirects', () => {
     globalThis.fetch = p.fetch
     const redirects = createRedirects({ rulesUrl: RULES, key: 'k', logger: null, fetch: undefined, firstWaitMs: undefined })
     const check = await redirects.handle(new Request('https://shop.example.test/_redirhub/check'))
-    assert.equal(await check?.text(), 'token=TOKEN etag=r1')
+    assert.equal(await check?.text(), `token=TOKEN etag=r1 client=${USER_AGENT}`)
     await redirects.handle(new Request('https://shop.example.test/old'))
     await redirects.flush()
     assert.equal(p.lines.length, 1, 'reports go through the global fetch too')
@@ -97,7 +98,7 @@ describe('createRedirects', () => {
     })
     const headers = { host: 'shop-git-main.vercel.app', 'user-agent': 'proxy/1.0', 'x-original-user-agent': 'Visitor/2.0' }
     const check = await redirects.handle(new Request('https://shop-git-main.vercel.app/_redirhub/check', { headers }))
-    assert.equal(await check?.text(), 'token=TOKEN etag=r1')
+    assert.equal(await check?.text(), `token=TOKEN etag=r1 client=${USER_AGENT}`)
     const response = await redirects.handle(new Request('https://shop-git-main.vercel.app/old', { headers }))
     assert.equal(response?.headers.get('location'), 'https://shop.example.test/new')
     await redirects.flush()
